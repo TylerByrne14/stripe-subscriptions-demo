@@ -1,0 +1,12 @@
+<main>
+  <h1>Sightline</h1>
+  @if (health() === undefined) {
+    <p>Checking the API…</p>
+  } @else if (health()?.ok) {
+    <p>API is up.</p>
+  } @else {
+    <p>Can't reach the API.</p>
+  }
+</main>
+
+<router-outlet />

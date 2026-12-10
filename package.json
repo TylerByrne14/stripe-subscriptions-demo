@@ -1,0 +1,12 @@
+{
+  "name": "sightline",
+  "private": true,
+  "description": "Sightline: a Stripe subscriptions demo (Angular + NestJS)",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "npm ci --prefix client && npm run build --prefix client && npm ci --prefix server && npm run build --prefix server",
+    "start": "node server/dist/main.js"
+  }
+}
