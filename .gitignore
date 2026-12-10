@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Local-only docs
+docs/brief.md
+
+# Generated agent skills from the Nest CLI
+server/.agents/
+server/.claude/
+
+# OS and editor files
+.DS_Store
+.idea/
