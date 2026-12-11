@@ -2,14 +2,17 @@
 node_modules/
 dist/
 *.tsbuildinfo
+**/.angular/cache/
+coverage/
 
 # Secrets: only .env.example is committed
 .env
 .env.*
 !.env.example
 
-# Local-only docs
-docs/brief.md
+# Only plan.md is committed from docs/. Everything else stays local.
+docs/*
+!docs/plan.md
 
 # Generated agent skills from the Nest CLI
 server/.agents/

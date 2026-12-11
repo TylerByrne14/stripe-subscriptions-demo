@@ -3,7 +3,8 @@
   "private": true,
   "description": "Sightline: a Stripe subscriptions demo (Angular + NestJS)",
   "engines": {
-    "node": ">=22"
+    "node": ">=24.15.0",
+    "npm": ">=11"
   },
   "scripts": {
     "build": "npm ci --prefix client && npm run build --prefix client && npm ci --prefix server && npm run build --prefix server",

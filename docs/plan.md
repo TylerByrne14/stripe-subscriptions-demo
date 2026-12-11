@@ -30,7 +30,7 @@ One line of "why" for each. The full reasoning goes in the note.
 - **Failed renewals: Dashboard settings (Smart Retries, emails, pause after retries).** Stripe already does this, so I don't rebuild it.
 - **No database.** Stripe already stores customers, subscriptions, invoices and refunds, so the app reads them from Stripe instead of copying them. The only local data is an in-memory list of recent webhook events for the admin view, which resets on redeploy. In production I'd store each customer's subscription status in Postgres, updated from webhooks, and use it to decide who can watch: active or trialing can; canceled, unpaid or paused can't.
 - **Sandbox only.** The server refuses to start with a live key.
-- **API version: the newest, pinned from day one (`2026-11-18.endive` at the time of writing).** Pausing after failed payments needs a recent version.
+- **API version: the newest, pinned from day one (`2026-11-18.endive`).** Confirmed current in Stripe's docs on 2026-12-10. Pausing after failed payments needs a recent version. Keep Stripe.js on the matching `endive` release train, as Stripe recommends.
 
 ---
 
@@ -98,8 +98,8 @@ stripe-subscriptions-demo/
 
 Use Stripe's MCP server to check the current docs, not memory. Stripe renames things between API versions (for example, `ui_mode` values).
 
-- **Connect:** `claude mcp add --transport http stripe https://mcp.stripe.com/`, then `/mcp` and sign in with OAuth.
-- **Sandbox only:** pick the take-home sandbox when signing in.
+- **Connect:** the Stripe plugin already registers the server (`https://mcp.stripe.com`), so no `claude mcp add` is needed. Run `/mcp`, choose `plugin:stripe:stripe`, and sign in with OAuth.
+- **Sandbox only:** pick the take-home sandbox when signing in. Confirm with the MCP's account listing, which must report `livemode: false`.
 - **Docs first:** look up every Stripe parameter, enum and event name before using it.
 - **Read only:** don't create objects through the MCP. Products and prices come from `seed.ts`.
 - **Tool approval on**, so every call is reviewed.
@@ -130,8 +130,9 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
 4. Billing: Smart Retries, failed-payment and card-expiring emails, pause the subscription after all retries fail.
 5. Radar: default rules.
 6. Customer portal: card updates and cancelling on.
+7. Card updater: turn on automatic card-network updates, so a renewed or reissued card keeps the subscription alive. Without this the `payment_method.automatically_updated` event in Step 5 never fires.
 
-**Done when:** all six are saved.
+**Done when:** all seven are saved.
 
 ### Step 2: Seed and config
 1. `seed.ts` creates two products, Basic and Premium (each with a digital-streaming tax code), and 4 USD prices with lookup keys: `basic_monthly` ($8.99), `basic_annual` ($89.99), `premium_monthly` ($15.99), `premium_annual` ($159.99).
@@ -212,6 +213,7 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
    - Failed renewal: test clock + 4000 0000 0000 0341 → past due → retries → paused
    - Radar block: 4100 0000 0000 0019
    - Dispute: 4000 0000 0000 0259
+3. Sandbox dev-tools overlay: with sandbox keys, Checkout renders a helper overlay that switches the simulated customer location, so payment methods and tax can be shown for specific countries, and that drives field styling from the Dashboard. It does not render under live keys. Worth rehearsing, since it answers "how do you restyle the embedded fields?" live.
 
 **Done when:** all three work on the live URL.
 
