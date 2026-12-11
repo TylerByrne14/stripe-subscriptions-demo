@@ -18,8 +18,8 @@ client build. One service, one URL.
 - Check every Stripe parameter, enum and event name with the Stripe MCP docs search
   before using it. Never from memory — names change between API versions.
 - Follow the "Non-negotiable Stripe rules" in `docs/plan.md`.
-- The developer writes the core Stripe logic themselves: checkout, webhooks, switch-to-annual,
-  admin refunds. Claude may draft boilerplate, layout and styling, and must be able
+- The developer writes the core Stripe logic themselves: checkout, webhooks,
+  switch-to-annual. Claude may draft boilerplate, layout and styling, and must be able
   to explain anything it writes.
 - Sandbox only. The server refuses to start with an `sk_live_` key.
 
@@ -39,4 +39,4 @@ client build. One service, one URL.
   context; never reference them in any committed file.
 
 ## Environment
-- Node 24 / npm 11 (`.nvmrc`). Homebrew-managed, `node@24` linked.
+- Node 24 / npm 11 (`.nvmrc`).
