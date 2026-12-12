@@ -1,0 +1,58 @@
+// The app fills the viewport as a column: header on top, main takes the rest.
+// Pages can then centre themselves in main with auto margins (see pricing.scss).
+:host {
+  // Fixed so the spacer below can match it exactly.
+  --header-height: 80px;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+// An invisible spacer the same height as the header, below main. It makes main sit
+// symmetrically in the viewport, so content centred in main is centred on the screen,
+// not pushed down by the header.
+:host::after {
+  content: '';
+  flex: none;
+  height: var(--header-height);
+}
+
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.site-header {
+  display: flex;
+  flex: none;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1250px;
+  height: var(--header-height);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.logo {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+
+.teal{
+  color: var(--accent);
+}
+
+.sandbox {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 1rem;
+}

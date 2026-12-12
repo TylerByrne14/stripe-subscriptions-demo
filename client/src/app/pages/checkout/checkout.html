@@ -1,0 +1,27 @@
+<section class="checkout">
+  <a class="back" routerLink="/">← Change plan</a>
+
+  @if (state() === 'error') {
+    <p class="status error">
+      Checkout couldn't load. <a routerLink="/">Back to plans</a>
+    </p>
+  } @else {
+    <!-- Loader and Checkout share one grid cell, so they cross-fade in place
+         instead of one pushing the other down the page. -->
+    <div class="stage" [class.ready]="state() === 'ready'">
+      <div class="loader" role="status" aria-live="polite" [attr.aria-hidden]="state() === 'ready'">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>Loading secure checkout…</p>
+        <p class="secure">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          Payments handled by Stripe
+        </p>
+      </div>
+
+      <div #container class="container"></div>
+    </div>
+  }
+</section>

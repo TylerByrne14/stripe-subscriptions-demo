@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, StandardSchemaValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { env } from './config/env.js';
@@ -7,6 +7,9 @@ async function bootstrap() {
   // rawBody keeps the unparsed request body on req.rawBody.
   // Stripe webhook signature checks need the exact bytes Stripe sent.
   const app = await NestFactory.create(AppModule, { rawBody: true });
+
+  // Validates any @Body/@Query/@Param that declares a { schema } (Zod here).
+  app.useGlobalPipes(new StandardSchemaValidationPipe());
 
   await app.listen(env.PORT);
 

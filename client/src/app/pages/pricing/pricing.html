@@ -1,0 +1,139 @@
+<section class="pricing">
+  <!-- Left: the pitch. -->
+  <div class="intro">
+    <p class="eyebrow">Plans &amp; pricing</p>
+    <h1>Pick your plan</h1>
+    <p class="lede">Films and series, ad-free. Cancel anytime.</p>
+
+    <ul class="benefits">
+      <li>
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+        </span>
+        <!-- The trial is monthly-only, so this line follows the toggle. -->
+        <!-- Each branch is a new element, so the swap-in keyframes replay on every flip. -->
+        @if (interval() === 'month') {
+          <span class="swap">{{ trialDays() }} days free on monthly plans</span>
+        } @else {
+          <span class="swap">Save {{ annualSaving() }}% with annual billing</span>
+        }
+      </li>
+      <li>
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M10.5 8.5v5l4-2.5z" /><path d="M8 20h8" /></svg>
+        </span>
+        Ad-free films and series
+      </li>
+      <li>
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+        </span>
+        Cancel anytime
+      </li>
+    </ul>
+  </div>
+
+  <!-- Right: the plan picker. -->
+  <div class="panel">
+    <div
+      class="toggle"
+      [class.annual]="interval() === 'year'"
+      role="radiogroup"
+      aria-label="Billing period"
+    >
+      <!-- The light pill behind the active option; it slides rather than jumping. -->
+      <span class="thumb" aria-hidden="true"></span>
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="interval() === 'month'"
+        [class.active]="interval() === 'month'"
+        (click)="interval.set('month')"
+      >
+        Monthly
+      </button>
+      <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="interval() === 'year'"
+        [class.active]="interval() === 'year'"
+        (click)="interval.set('year')"
+      >
+        Annual
+        @if (annualSaving() > 0) {
+          <span class="badge">Save {{ annualSaving() }}%</span>
+        }
+      </button>
+    </div>
+
+    @if (data() === undefined) {
+      <!-- Skeleton: the same markup as the real rows with placeholder text, so the panel is
+           already its final height. Without it the panel grows when prices arrive and, since
+           the page is vertically centred, everything shifts mid-animation. -->
+      <div class="plans skeleton" aria-busy="true" aria-label="Loading plans">
+        @for (row of [1, 2]; track row) {
+          <div class="plan" aria-hidden="true">
+            <span class="radio"></span>
+            <span class="details">
+              <span class="name"><span class="bone">Premium</span></span>
+              <span class="description"><span class="bone">4K HDR · 4 screens</span></span>
+            </span>
+            <span class="price">
+              <span class="amount"><span class="bone">$00.00</span></span>
+              <span class="per"><span class="bone">per month</span></span>
+            </span>
+          </div>
+        }
+      </div>
+      <button type="button" class="cta" disabled>Loading plans…</button>
+      <p class="fineprint"><span class="bone">7 days free, then billed monthly. Prices in USD.</span></p>
+    } @else if (data() === null || options().length === 0) {
+      <p class="status error">Plans aren't available right now. Please try again shortly.</p>
+    } @else {
+      <!-- Native radios, styled as rows: keyboard and screen readers work for free. -->
+      <fieldset class="plans">
+        <legend class="visually-hidden">Plan</legend>
+        @for (option of options(); track option.productName) {
+          <label class="plan" [class.selected]="option === selected()">
+            <input
+              type="radio"
+              name="plan"
+              [checked]="option === selected()"
+              (change)="pick(option)"
+            />
+            <span class="radio" aria-hidden="true"></span>
+            <span class="details">
+              <span class="name">{{ option.name }}</span>
+              <span class="description">{{ option.description }}</span>
+            </span>
+            <!-- A one-item @for keyed by lookup key: when the interval flips, Angular swaps in
+                 a new element, so the price fades in instead of the text just changing. -->
+            @for (price of [option.price]; track price.lookupKey) {
+              <span class="price swap">
+                <span class="amount">
+                  {{ price.unitAmount / 100 | currency: price.currency.toUpperCase() }}
+                </span>
+                <span class="per">per {{ price.interval }}</span>
+              </span>
+            }
+          </label>
+        }
+      </fieldset>
+
+      @if (selected(); as plan) {
+        <button type="button" class="cta" (click)="continue()">
+          {{ interval() === 'month' ? 'Start free trial' : 'Subscribe' }} · {{ plan.name }}
+        </button>
+      }
+
+      <p class="fineprint">
+        @if (interval() === 'month') {
+          <span class="swap">{{ trialDays() }} days free, then billed monthly.</span>
+        } @else {
+          <span class="swap">Billed yearly, starting today.</span>
+        }
+        Prices in USD; tax is calculated at checkout.
+      </p>
+    }
+  </div>
+</section>

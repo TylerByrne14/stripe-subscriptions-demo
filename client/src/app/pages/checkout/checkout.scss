@@ -1,0 +1,110 @@
+.checkout {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+// Loader and Checkout stacked in the same grid cell. The min-height roughly matches the
+// rendered form, so the page doesn't jump when the loader swaps for Checkout.
+.stage {
+  display: grid;
+  min-height: 560px;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.loader {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  color: var(--muted);
+  transition: opacity 500ms var(--ease);
+
+  p {
+    margin: 0;
+  }
+
+  .ready & {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  margin-bottom: 16px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px !important;
+  font-size: 0.8rem;
+  opacity: 0.8;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// Checkout renders with no outer padding, so the container provides it. Mounted from the
+// start (Stripe needs a real element) but invisible until it has rendered, then it rises in.
+.container {
+  padding: 16px 0;
+  opacity: 0;
+  transform: translateY(8px);
+  transition-delay: opacity 20s;
+  transition:
+    // opacity 400ms var(--ease),
+    transform 200ms var(--ease);
+
+  .ready & {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.status {
+  color: var(--muted);
+  text-align: center;
+
+  &.error {
+    color: var(--danger);
+  }
+
+  a {
+    color: var(--accent);
+  }
+}
