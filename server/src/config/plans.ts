@@ -50,6 +50,7 @@ export interface PlanProduct {
   /** Fixed, readable product ID so the seed is idempotent. */
   id: string;
   name: string;
+  /** Short feature line: shown on the pricing page and in Checkout. */
   description: string;
   prices: PlanPrice[];
 }
@@ -58,7 +59,7 @@ export const CATALOG: readonly PlanProduct[] = [
   {
     id: 'sightline_basic',
     name: 'Sightline Basic',
-    description: 'Thousands of films and series in HD, on two screens at once.',
+    description: 'HD · 2 screens at once',
     prices: [
       { lookupKey: 'basic_monthly', interval: 'month', unitAmount: 899 },
       { lookupKey: 'basic_annual', interval: 'year', unitAmount: 8999 },
@@ -67,7 +68,7 @@ export const CATALOG: readonly PlanProduct[] = [
   {
     id: 'sightline_premium',
     name: 'Sightline Premium',
-    description: 'Everything in Basic, in 4K HDR, on four screens, with offline downloads.',
+    description: '4K HDR · 4 screens · Offline downloads',
     prices: [
       { lookupKey: 'premium_monthly', interval: 'month', unitAmount: 1599 },
       { lookupKey: 'premium_annual', interval: 'year', unitAmount: 15999 },
@@ -82,8 +83,8 @@ export const CATALOG: readonly PlanProduct[] = [
  * rounded; font_family must be one of Stripe's supported families.
  */
 export const BRANDING = {
-  background_color: '#0B0D10',
-  button_color: '#00C2A8',
+  background_color: '#0A1226',
+  button_color: '#2DD4BF',
   border_style: 'rounded',
   font_family: 'inter',
   display_name: 'Sightline',

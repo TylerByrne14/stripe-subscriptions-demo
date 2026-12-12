@@ -4,7 +4,7 @@ Requirements: the take-home brief (kept locally as `docs/brief.md`, not committe
 
 Deliverables: a live URL, this repo, and a 1–2 page note covering the business, what I built, what I'd do with more time, and how I used AI.
 
-**Progress:** Steps 0–2 done (scaffold, sandbox Dashboard setup, seed and config). Step 3 is next.
+**Progress:** Steps 0–3 done (scaffold, sandbox Dashboard setup, seed and config, deploy). Step 4 is next.
 
 ---
 
@@ -43,7 +43,7 @@ One line of "why" for each. The full reasoning goes in the note.
 3. A customer only counts as subscribed once a **verified webhook** confirms it, not because the browser reached the return page. The webhook route uses the raw body.
 4. Webhook handling must be safe to repeat: skip any event ID already handled, and return 200 quickly.
 5. The server refuses to start if the secret key starts with `sk_live_`.
-6. I write the core Stripe files myself (`checkout`, `webhooks`, `account` switch-to-annual). AI can draft layouts, styling and boilerplate, and has to explain anything it writes.
+6. Every file, the core Stripe ones included (`checkout`, `webhooks`, `account` switch-to-annual), follows one loop: Claude checks the context (this plan, the code, Stripe's docs), interviews me to cover gaps, then drafts and explains the code; I review, test and refine it, and I own the result.
 
 ---
 

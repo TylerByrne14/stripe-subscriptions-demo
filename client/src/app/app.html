@@ -1,12 +1,9 @@
-<main>
-  <h1>Sightline</h1>
-  @if (health() === undefined) {
-    <p>Checking the API…</p>
-  } @else if (health()?.ok) {
-    <p>API test up.</p>
-  } @else {
-    <p>Can't reach the API.</p>
-  }
-</main>
+<!-- Shared header on every page; the badge makes it clear no real money moves. -->
+<header class="site-header">
+  <a class="logo" routerLink="/"><span class="teal">Sight</span>line</a>
+  <span class="sandbox" title="Stripe sandbox: no real payments">Demo · test mode</span>
+</header>
 
-<router-outlet />
+<main>
+  <router-outlet />
+</main>
