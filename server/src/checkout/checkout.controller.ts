@@ -11,12 +11,16 @@ const createCheckoutBody = z.object({ lookupKey: z.enum(PLAN_LOOKUP_KEYS) });
 export class CheckoutController {
   constructor(private readonly checkout: CheckoutService) {}
 
-  /** The publishable key is safe in the browser; the secret key never leaves the server. */
+  /**
+   * GET /api/config: the publishable key Stripe.js needs in the browser. It's safe to expose;
+   * the secret key never leaves the server.
+   */
   @Get('config')
   config() {
     return { publishableKey: env.STRIPE_PUBLISHABLE_KEY };
   }
 
+  /** POST /api/checkout: starts an embedded Checkout Session and returns its client secret. */
   @Post('checkout')
   async create(@Body({ schema: createCheckoutBody }) body: z.infer<typeof createCheckoutBody>) {
     return { clientSecret: await this.checkout.createSession(body.lookupKey) };

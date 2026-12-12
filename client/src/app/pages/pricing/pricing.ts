@@ -72,6 +72,7 @@ export class Pricing {
     return Math.round(Math.max(0, ...savings) * 100);
   });
 
+  /** Selects a plan's radio. Stored by product, so the choice survives flipping the toggle. */
   protected pick(option: PlanOption): void {
     this.pickedProduct.set(option.productName);
   }

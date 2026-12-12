@@ -43,11 +43,16 @@ export class Checkout implements OnDestroy {
 
   protected readonly state = signal<'loading' | 'ready' | 'error'>('loading');
 
+  /** Schedules mounting Checkout for once the component has rendered. */
   constructor() {
     // Browser-only and after the container exists in the DOM.
     afterNextRender(() => void this.mount());
   }
 
+  /**
+   * Loads Stripe.js, creates embedded Checkout for this plan and mounts it in the container.
+   * Starts both reveal signals and shows the error state if anything fails.
+   */
   private async mount(): Promise<void> {
     try {
       // loadStripe fetches Stripe.js from js.stripe.com, as PCI rules require; it's never bundled.
@@ -89,11 +94,13 @@ export class Checkout implements OnDestroy {
     );
   }
 
-  /** Called by whichever signal arrives first; later calls do nothing. */
+  /** Swaps the loader for Checkout. Called by whichever signal arrives first; later calls do nothing. */
   private reveal(): void {
     if (!this.destroyed && this.state() === 'loading') this.state.set('ready');
   }
 
+
+  /** Cleans up when leaving the page: stops the timers and removes Checkout. */
   ngOnDestroy(): void {
     // Only one embedded Checkout may exist per page, so tear it down when leaving the route.
     this.destroyed = true;

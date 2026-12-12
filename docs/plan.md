@@ -4,7 +4,7 @@ Requirements: the take-home brief (kept locally as `docs/brief.md`, not committe
 
 Deliverables: a live URL, this repo, and a 1–2 page note covering the business, what I built, what I'd do with more time, and how I used AI.
 
-**Progress:** Steps 0–3 done (scaffold, sandbox Dashboard setup, seed and config, deploy). Step 4 is next.
+**Progress:** Steps 0–5 done (scaffold, sandbox Dashboard setup, seed and config, deploy, pricing and embedded Checkout, webhooks). Step 6 is next.
 
 ---
 
@@ -170,7 +170,7 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
    `{ background_color, button_color, border_style, font_family, logo, icon, display_name }`
    — colours are `#`-prefixed hex, `border_style` is `pill` | `rectangular` | `rounded`,
    and `font_family` must be one of Stripe's supported families (for example `inter`).
-   Values stay placeholder until the visual direction is settled. This parameter is rejected
+   Values match the site design (navy `#0A1226`, teal `#2DD4BF`, `inter`). This parameter is rejected
    when `ui_mode` is `elements`, so it only works because Checkout is embedded.
 3. Pricing page: monthly/annual toggle, savings badge, "7 days free" on monthly.
 4. Checkout page: load Stripe.js with the publishable key, mount embedded Checkout with `fetchClientSecret`. Confirm the mount method name in the docs first.
@@ -179,11 +179,15 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
 
 ### Step 5: Webhooks
 1. `POST /webhooks/stripe`: verify with `stripe.webhooks.constructEvent(req.rawBody, signature, secret)`; return 400 on failure.
-2. Skip already-handled event IDs, log each event, return 200.
+2. Skip already-handled event IDs, log each event, return 200. Unhandled types get 200 too.
 3. Handle:
-   - `checkout.session.completed`
-   - `invoice.paid`, `invoice.payment_failed`
-   - `customer.subscription.updated`, `customer.subscription.trial_will_end`, `customer.subscription.deleted` (and `customer.subscription.paused`, if it exists in the docs)
+   - `checkout.session.completed`: log the sign-up.
+   - `customer.subscription.created`, `.updated`, `.deleted`: store the latest status per
+     customer in memory (written only by webhooks, rule 3). Events older than the stored
+     state are ignored, since Stripe doesn't guarantee order. A pause after failed retries
+     arrives as `updated` with status `paused`.
+   - `invoice.payment_failed`: log the attempt count and next retry date (Smart Retries).
+   Invoice events aren't needed for status: every status change also fires a subscription event.
 4. Register the Render URL as a webhook endpoint in the Dashboard; put its secret in Render.
 
 **Done when:** `stripe listen --forward-to localhost:3000/webhooks/stripe` shows verified events, Render deliveries succeed, and a wrong secret returns 400.
@@ -191,8 +195,10 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
 ### Step 6: Return page
 1. `GET /api/session?id=`: returns only what the page shows; sets the customer cookie once the session is complete.
 2. Page states:
-   - `complete` + `paid`: welcome, amount paid with tax, next billing date
-   - `complete` + `no_payment_required`: trial started, first charge date and amount
+   - `complete` + subscription `active`: welcome, amount paid with tax, next billing date
+   - `complete` + subscription `trialing`: trial started, first charge date and amount
+     (a $0 trial session still reports `payment_status: 'paid'`, seen in testing on 2026-12-12,
+     so the trial state comes from the subscription, not `payment_status`)
    - `complete` + `unpaid`: payment processing
    - `open`: mount Checkout again
    - not found: link back to pricing
@@ -245,8 +251,3 @@ Covered in the note and the demo talk-track, not in code:
 | Angular + NestJS | Express or Next.js | The stack I know best; typed end to end, clean module structure |
 | Embedded Checkout | Hosted or Elements | Viewers stay on-brand; Stripe runs the form, wallets, tax, 3D Secure |
 | No database | Postgres | Nothing drifts from Stripe; production stores subscription status in Postgres via webhooks |
-
----
-
-## Still to decide
-- Visual direction

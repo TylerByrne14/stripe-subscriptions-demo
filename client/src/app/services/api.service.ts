@@ -24,10 +24,12 @@ export interface PricesResponse {
 export class ApiService {
   private readonly http = inject(HttpClient);
 
+  /** GET /api/prices: the plan prices and trial length for the pricing page. */
   getPrices() {
     return this.http.get<PricesResponse>('/api/prices');
   }
 
+  /** GET /api/config: the Stripe publishable key, which Stripe.js needs to load. */
   async getPublishableKey(): Promise<string> {
     const { publishableKey } = await firstValueFrom(
       this.http.get<{ publishableKey: string }>('/api/config'),
@@ -35,7 +37,10 @@ export class ApiService {
     return publishableKey;
   }
 
-  /** Sends only the plan's lookup key; the server picks the price. */
+  /**
+   * POST /api/checkout: starts a Checkout Session and returns its client secret. Sends only
+   * the plan's lookup key; the server picks the price.
+   */
   async createCheckout(lookupKey: string): Promise<string> {
     const { clientSecret } = await firstValueFrom(
       this.http.post<{ clientSecret: string }>('/api/checkout', { lookupKey }),
