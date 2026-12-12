@@ -20,6 +20,10 @@ const schema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
 });
 
+/**
+ * Reads process.env, validates it against the schema and refuses live keys. Throws with a
+ * readable list of problems, so a bad .env stops the server at startup.
+ */
 function load() {
   const parsed = schema.safeParse(process.env);
 

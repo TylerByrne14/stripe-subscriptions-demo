@@ -21,10 +21,12 @@ import { STRIPE_API_VERSION } from '../stripe/stripe.service.js';
 
 const stripe = new Stripe(env.STRIPE_SECRET_KEY, { apiVersion: STRIPE_API_VERSION });
 
+/** True when Stripe answered 404, i.e. the object doesn't exist yet. */
 function isNotFound(error: unknown): boolean {
   return error instanceof Stripe.errors.StripeInvalidRequestError && error.statusCode === 404;
 }
 
+/** Creates the product with its fixed ID, or updates it if it already exists. */
 async function upsertProduct(plan: PlanProduct): Promise<'created' | 'updated'> {
   // `satisfies` rather than a type annotation: ProductUpdateParams makes `name`
   // optional, but products.create requires it, so the inferred type is kept.
@@ -47,6 +49,7 @@ async function upsertProduct(plan: PlanProduct): Promise<'created' | 'updated'> 
   }
 }
 
+/** Creates the price unless one with the same lookup key already exists. Prices are never updated. */
 async function ensurePrice(
   productId: string,
   price: PlanPrice,
@@ -68,10 +71,12 @@ async function ensurePrice(
   return { status: 'created', id: created.id };
 }
 
+/** Formats cents as dollars for the seed's output: 899 → $8.99. */
 function money(cents: number): string {
   return `$${(cents / 100).toFixed(2)}`;
 }
 
+/** Seeds every product and price in the catalogue, then checks all lookup keys resolve. */
 async function main(): Promise<void> {
   console.log(`Seeding Stripe (API ${STRIPE_API_VERSION}, tax code ${STREAMING_TAX_CODE})\n`);
 

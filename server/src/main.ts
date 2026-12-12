@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { env } from './config/env.js';
 
+/** Starts the Nest app: raw bodies for webhooks, global validation, then listens on PORT. */
 async function bootstrap() {
   // rawBody keeps the unparsed request body on req.rawBody.
   // Stripe webhook signature checks need the exact bytes Stripe sent.

@@ -5,6 +5,7 @@ import { CheckoutService } from './checkout.service.js';
 import type { PricesService } from '../prices/prices.service.js';
 import type { StripeService } from '../stripe/stripe.service.js';
 
+/** A CheckoutService wired to fake Stripe and Prices, plus the mocked sessions.create to inspect. */
 function setup(interval: 'month' | 'year') {
   const create = vi.fn().mockResolvedValue({ client_secret: 'cs_test_secret' });
   const stripe = { client: { checkout: { sessions: { create } } } } as unknown as StripeService;
