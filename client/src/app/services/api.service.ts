@@ -19,6 +19,29 @@ export interface PricesResponse {
   prices: PriceView[];
 }
 
+/** What the return page shows for a Checkout Session. Mirrors SessionView on the server. */
+export type SessionView =
+  | {
+      state: 'trialing';
+      planName: string;
+      /** Unix seconds. */
+      firstChargeDate: number;
+      /** Smallest currency unit, tax included. */
+      firstChargeAmount: number;
+      currency: string;
+    }
+  | {
+      state: 'active';
+      planName: string;
+      amountPaid: number;
+      taxPaid: number;
+      currency: string;
+      nextBillingDate: number;
+    }
+  | { state: 'confirming' | 'processing'; planName: string }
+  | { state: 'open'; planName: string; lookupKey: PlanLookupKey | null }
+  | { state: 'not_found' };
+
 /** Thin wrapper over the Nest API. Same origin, so no base URL and no CORS. */
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -35,6 +58,13 @@ export class ApiService {
       this.http.get<{ publishableKey: string }>('/api/config'),
     );
     return publishableKey;
+  }
+
+  /** GET /api/session: what the return page should show for this Checkout Session. */
+  getSession(sessionId: string): Promise<SessionView> {
+    return firstValueFrom(
+      this.http.get<SessionView>('/api/session', { params: { id: sessionId } }),
+    );
   }
 
   /**

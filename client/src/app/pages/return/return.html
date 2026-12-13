@@ -1,0 +1,76 @@
+<section class="return">
+  <div class="card" aria-live="polite">
+    <!-- One state at a time. @let gives the template a typed name, so each branch can read
+         the fields that only its state has (e.g. firstChargeAmount when trialing). -->
+    @let v = view();
+    @if (v.state === 'loading') {
+      <span class="spinner" aria-hidden="true"></span>
+      <p class="muted">Checking your subscription…</p>
+    } @else if (v.state === 'confirming') {
+      <span class="spinner" aria-hidden="true"></span>
+      <h1>Confirming your subscription…</h1>
+      <p class="muted">This usually takes a second or two.</p>
+    } @else if (v.state === 'slow') {
+      <p class="eyebrow">Still confirming</p>
+      <h1>Almost there</h1>
+      <p class="muted">
+        We've got your checkout, but your subscription isn't confirmed yet.
+        Check again in a moment.
+      </p>
+      <button class="cta" type="button" (click)="retry()">Check again</button>
+    } @else if (v.state === 'trialing') {
+      <p class="eyebrow">Trial started</p>
+      <h1>Welcome to {{ v.planName }}</h1>
+      <p class="muted">Your free trial is on. Nothing is charged until it ends.</p>
+      <dl class="details">
+        <div>
+          <dt>First charge</dt>
+          <dd>{{ money(v.firstChargeAmount) | currency: v.currency.toUpperCase() }}</dd>
+        </div>
+        <div>
+          <dt>On</dt>
+          <dd>{{ date(v.firstChargeDate) | date: 'mediumDate' }}</dd>
+        </div>
+      </dl>
+      <p class="fineprint">Includes tax. Cancel any time before then and you won't be charged.</p>
+    } @else if (v.state === 'active') {
+      <p class="eyebrow">Payment confirmed</p>
+      <h1>You're subscribed to {{ v.planName }}</h1>
+      <dl class="details">
+        <div>
+          <dt>Paid today</dt>
+          <dd>{{ money(v.amountPaid) | currency: v.currency.toUpperCase() }}</dd>
+        </div>
+        <div>
+          <dt>Tax included</dt>
+          <dd>{{ money(v.taxPaid) | currency: v.currency.toUpperCase() }}</dd>
+        </div>
+        <div>
+          <dt>Next billing date</dt>
+          <dd>{{ date(v.nextBillingDate) | date: 'mediumDate' }}</dd>
+        </div>
+      </dl>
+    } @else if (v.state === 'processing') {
+      <p class="eyebrow">Payment processing</p>
+      <h1>Your payment is on its way</h1>
+      <p class="muted">
+        Some payment methods take a little longer to clear. Your {{ v.planName }} subscription
+        starts as soon as it does.
+      </p>
+    } @else if (v.state === 'open') {
+      <p class="eyebrow">Checkout not finished</p>
+      <h1>You haven't subscribed yet</h1>
+      <p class="muted">Your {{ v.planName }} checkout wasn't completed, so nothing was charged.</p>
+      @if (v.lookupKey) {
+        <a class="cta" [routerLink]="['/checkout', v.lookupKey]">Finish checkout</a>
+      } @else {
+        <a class="cta" routerLink="/">Choose a plan</a>
+      }
+    } @else if (v.state === 'not_found') {
+      <p class="eyebrow">Nothing to show</p>
+      <h1>We couldn't find that checkout</h1>
+      <p class="muted">The link may have expired. Nothing was charged.</p>
+      <a class="cta" routerLink="/">See plans</a>
+    }
+  </div>
+</section>
