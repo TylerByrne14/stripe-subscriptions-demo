@@ -2,7 +2,9 @@
  * Creates the Sightline products and prices in the Stripe sandbox.
  *
  * Safe to re-run: products are upserted by a fixed ID, prices are matched by
- * lookup_key. A second run creates nothing new.
+ * lookup_key. A second run creates nothing new. Prices can't be edited, so if a
+ * price in the catalogue changes, the seed creates a new price, moves the lookup
+ * key onto it and archives the old one.
  *
  *   npm run build && npm run seed   (from server/)
  */
@@ -49,15 +51,30 @@ async function upsertProduct(plan: PlanProduct): Promise<'created' | 'updated'> 
   }
 }
 
-/** Creates the price unless one with the same lookup key already exists. Prices are never updated. */
+/** True when the Stripe price already matches the catalogue entry. */
+function matches(found: Stripe.Price, productId: string, price: PlanPrice): boolean {
+  return (
+    found.product === productId &&
+    found.currency === CURRENCY &&
+    found.unit_amount === price.unitAmount &&
+    found.recurring?.interval === price.interval &&
+    found.tax_behavior === TAX_BEHAVIOR
+  );
+}
+
+/**
+ * Makes sure the lookup key points at a price matching the catalogue. Prices are
+ * immutable, so a changed one is replaced: the new price takes the lookup key and
+ * the old one is archived (existing subscriptions on it carry on unchanged).
+ */
 async function ensurePrice(
   productId: string,
   price: PlanPrice,
-): Promise<{ status: 'created' | 'exists'; id: string }> {
+): Promise<{ status: 'created' | 'exists' | 'replaced'; id: string }> {
   // Prices have no custom ID, so lookup_key is the stable handle.
   const existing = await stripe.prices.list({ lookup_keys: [price.lookupKey], limit: 1 });
   const found = existing.data[0];
-  if (found) return { status: 'exists', id: found.id };
+  if (found && matches(found, productId, price)) return { status: 'exists', id: found.id };
 
   const created = await stripe.prices.create({
     product: productId,
@@ -65,10 +82,16 @@ async function ensurePrice(
     unit_amount: price.unitAmount,
     recurring: { interval: price.interval },
     lookup_key: price.lookupKey,
+    // Moves the lookup key off the old price in the same call, so it never resolves to nothing.
+    ...(found && { transfer_lookup_key: true }),
     tax_behavior: TAX_BEHAVIOR,
     nickname: `${price.lookupKey} (${price.interval}ly)`,
   });
-  return { status: 'created', id: created.id };
+  if (!found) return { status: 'created', id: created.id };
+
+  // Archived prices can't be used for new checkouts but keep billing current subscribers.
+  await stripe.prices.update(found.id, { active: false });
+  return { status: 'replaced', id: created.id };
 }
 
 /** Formats cents as dollars for the seed's output: 899 → $8.99. */
@@ -88,7 +111,7 @@ async function main(): Promise<void> {
       const result = await ensurePrice(plan.id, price);
       console.log(
         `  ${price.lookupKey.padEnd(18)} ${money(price.unitAmount).padStart(8)} / ${price.interval}` +
-          `  ${result.status.padEnd(7)} ${result.id}`,
+          `  ${result.status.padEnd(8)} ${result.id}`,
       );
     }
   }
