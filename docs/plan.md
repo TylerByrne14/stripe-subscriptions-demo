@@ -220,7 +220,7 @@ Every route reads the signed customer cookie (401 without it); data is read live
 
 ### Step 8: Polish and demo moments
 1. Loading and error states, mobile layout, styling that matches Checkout's branding.
-2. Stretch, if time allows: failed renewal on the live URL with a test clock + 4000 0000 0000 0341 → past due → retries → paused (confirm the card on Stripe's testing page). Otherwise explain it from the Dashboard settings.
+2. Failed renewals: not demoed live (decided 2026-12-13). The note explains them from the Dashboard settings (Smart Retries, emails, pause after the last retry); the webhook already logs `invoice.payment_failed`.
 3. Checkout styling — the likely question is "how do you restyle the embedded fields?". Two answers, and the second is the better one:
    - **Account-wide:** Dashboard branding settings (logo, background colour, button colour, border style, font).
    - **Per session:** `branding_settings` on the Checkout Session, which takes `background_color` and `button_color` (hex), `border_style` (`pill` | `rectangular` | `rounded`), `font_family` (from Stripe's supported list), `logo`, `icon` and `display_name`. Notably it's **not allowed when `ui_mode` is `elements`**, so it's a point in favour of embedded Checkout.

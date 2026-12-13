@@ -74,3 +74,31 @@ main {
   color: var(--muted);
   font-size: 1rem;
 }
+
+// Phones: a smaller logo and a shorter badge, so the header stays on one line.
+@media (max-width: 480px) {
+  .site-header {
+    padding: 0 16px;
+  }
+
+  .logo {
+    font-size: 1.6rem;
+  }
+
+  .nav {
+    gap: 12px;
+  }
+
+  .sandbox {
+    font-size: 0.8rem;
+
+    .long {
+      display: none;
+    }
+  }
+}
+
+.nav-link,
+.sandbox {
+  white-space: nowrap;
+}
