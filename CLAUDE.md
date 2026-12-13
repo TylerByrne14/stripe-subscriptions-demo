@@ -6,13 +6,15 @@ client build. One service, one URL.
 **Read `docs/plan.md` first** — decisions, architecture, Stripe rules and build steps.
 
 ## Working rules
+- Claude plans and interviews the developer; the developer makes the decisions. Claude
+  then writes the code, and the developer reviews it.
 - Plan before code. For each build step, say what will change and why, then wait for OK.
 - **Claude never commits and never pushes.** The developer writes every commit by hand.
   Claude leaves changes in the working tree and reports exactly what changed, so the
   developer can stage and commit it. Claude may suggest commit groupings, nothing more.
 - The developer uses one feature branch per build step (e.g. `feature/seed-config`),
   merged to main by PR; housekeeping goes straight to main as small commits.
-- Keep answers short.
+- Keep answers short and precise: say what matters, with no filler or noise.
 
 ## Stripe
 - Check every Stripe parameter, enum and event name with the Stripe MCP docs search

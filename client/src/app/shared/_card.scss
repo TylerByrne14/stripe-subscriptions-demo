@@ -112,6 +112,32 @@ h1 {
   }
 }
 
+// Quieter than the main button: outline only.
+.secondary {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+}
+
 .spinner {
   width: 36px;
   height: 36px;

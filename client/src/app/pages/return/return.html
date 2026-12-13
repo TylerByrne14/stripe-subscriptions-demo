@@ -18,6 +18,7 @@
         Check again in a moment.
       </p>
       <button class="cta" type="button" (click)="retry()">Check again</button>
+      <a class="secondary" routerLink="/account">Check your account</a>
     } @else if (v.state === 'trialing') {
       <p class="eyebrow">Trial started</p>
       <h1>Welcome to {{ v.planName }}</h1>
