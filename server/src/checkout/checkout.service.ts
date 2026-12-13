@@ -1,5 +1,5 @@
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { env } from '../config/env.js';
+import { baseUrl } from '../config/base-url.js';
 import { BRANDING, TRIAL_PERIOD_DAYS, type PlanLookupKey } from '../config/plans.js';
 import { PricesService } from '../prices/prices.service.js';
 import { StripeService } from '../stripe/stripe.service.js';
@@ -37,9 +37,4 @@ export class CheckoutService {
     }
     return session.client_secret;
   }
-}
-
-/** BASE_URL without a trailing slash, so a value pasted with one still builds a clean URL. */
-function baseUrl(): string {
-  return env.BASE_URL.replace(/\/+$/, '');
 }

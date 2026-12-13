@@ -15,6 +15,7 @@ function subscription(status: string, extra: Record<string, unknown> = {}) {
     cancel_at: null,
     trial_end: null,
     items: { data: [{ current_period_end: 1_800_000_000, price: { lookup_key: 'basic_monthly' } }] },
+    latest_invoice: { amount_paid: 9890, total_taxes: [{ amount: 891 }], currency: 'usd' },
     ...extra,
   } as unknown as Stripe.Subscription;
 }
@@ -81,6 +82,18 @@ describe('SessionService', () => {
       firstChargeDate: 1_790_000_000,
       firstChargeAmount: 981,
     });
+  });
+
+  it('shows the latest invoice when a trial from this checkout has since ended', async () => {
+    const ended = subscription('active', {
+      latest_invoice: { amount_paid: 981, total_taxes: [{ amount: 82 }], currency: 'usd' },
+    });
+    const { service, store } = setup(async () =>
+      checkoutSession({ subscription: ended, amount_total: 0, total_details: { amount_tax: 0 } }),
+    );
+    store.record(ended, 100);
+    const { view } = await service.get('cs_test_1');
+    expect(view).toMatchObject({ state: 'active', amountPaid: 981, taxPaid: 82 });
   });
 
   it('says processing when the session is complete but the payment has not cleared', async () => {

@@ -4,7 +4,7 @@ Requirements: the take-home brief (kept locally as `docs/brief.md`, not committe
 
 Deliverables: a live URL, this repo, and a 1–2 page note covering the business, what I built, what I'd do with more time, and how I used AI.
 
-**Progress:** Steps 0–6 done (scaffold, sandbox Dashboard setup, seed and config, deploy, pricing and embedded Checkout, webhooks, return page). Step 7 is next.
+**Progress:** Steps 0–7 done (scaffold, sandbox Dashboard setup, seed and config, deploy, pricing and embedded Checkout, webhooks, return page, account page and switch to annual). Step 8 is next.
 
 ---
 
@@ -209,10 +209,12 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
 **Done when:** each state has been seen once.
 
 ### Step 7: Account page and switch to annual
-1. `preview-annual`: `invoices.createPreview` with `subscription_details: { items: [{ id, price: annualPriceId }], billing_cycle_anchor: 'now', proration_behavior: 'always_invoice' }`.
-2. `switch-annual`: the same change via `subscriptions.update`; add `trial_end: 'now'` if still trialing.
-3. `portal`: opens the customer portal for card updates and cancelling.
-4. Confirm these parameter names in the docs first.
+Every route reads the signed customer cookie (401 without it); data is read live from Stripe.
+1. `GET /api/account`: plan, status, trial end / renewal / cancel date, and the annual offer.
+2. `preview-annual`: `invoices.createPreview` with `subscription_details: { items: [{ id, price: annualPriceId }], billing_cycle_anchor: { type: 'now' }, proration_behavior: 'always_invoice' }`, plus `trial_end: 'now'` if still trialing. In this API version `billing_cycle_anchor` is an object, and Stripe rejects `proration_date` alongside it, so the preview can differ from the charge by a fraction of a cent.
+3. `switch-annual`: the same change via `subscriptions.update` with `payment_behavior: 'pending_if_incomplete'` (a declined card leaves the plan monthly; returns 402) and an idempotency key tied to the preview. The server picks the annual price; the browser only says "switch".
+4. `portal`: opens the customer portal for card updates, cancelling, invoices and Basic ↔ Premium (plan switching enabled in the portal's Dashboard settings, no code).
+5. Header "Account" link on every page; "Go to your account" on the return page.
 
 **Done when:** a monthly subscriber sees the prorated amount, confirms, and the Dashboard shows the annual subscription and charge; cancelling in the portal shows in the Dashboard.
 

@@ -18,5 +18,10 @@ export const routes: Routes = [
     title: 'Sightline · Welcome',
     loadComponent: () => import('./pages/return/return').then((m) => m.Return),
   },
+  {
+    path: 'account',
+    title: 'Sightline · Account',
+    loadComponent: () => import('./pages/account/account').then((m) => m.Account),
+  },
   { path: '**', redirectTo: '' },
 ];

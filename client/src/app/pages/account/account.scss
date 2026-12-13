@@ -1,0 +1,104 @@
+// The card, headings, details list, button and spinner are shared with the return page.
+@use '../../shared/card';
+
+// Centred vertically in main, like the other pages.
+:host {
+  display: block;
+  width: 100%;
+  margin-block: auto;
+}
+
+.account {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.details {
+  margin-bottom: 24px;
+}
+
+// The proration preview sits in a raised box so it reads as "about to happen".
+.preview {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  text-align: left;
+  animation: rise 300ms var(--ease) backwards;
+
+  .details {
+    margin-bottom: 12px;
+  }
+
+  .fineprint {
+    margin: 0 0 16px;
+  }
+}
+
+.preview-title {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.total dt,
+.total dd {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+// Quieter than the main button: outline only.
+.secondary {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+}
+
+.cta:disabled,
+.secondary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.notice {
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+
+  &.success {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  &.danger {
+    border: 1px solid var(--danger);
+    color: var(--danger);
+  }
+}
