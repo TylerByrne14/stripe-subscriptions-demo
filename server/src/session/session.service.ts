@@ -54,7 +54,8 @@ export class SessionService {
     let session: Stripe.Checkout.Session;
     try {
       session = await this.stripe.client.checkout.sessions.retrieve(sessionId, {
-        expand: ['subscription', 'line_items'],
+        // latest_invoice: the most recent charge, which is what the active state shows.
+        expand: ['subscription.latest_invoice', 'line_items'],
       });
     } catch (error) {
       if (isMissing(error)) return { view: { state: 'not_found' }, customerId: null };
@@ -105,13 +106,18 @@ export class SessionService {
     }
 
     if (confirmed.status === 'active') {
+      // The latest invoice, not the session: if this checkout started a trial that has since
+      // ended, the session says $0 but the customer has now paid the first period.
+      const invoice = subscription.latest_invoice as Stripe.Invoice | null;
       return {
         view: {
           state: 'active',
           planName,
-          amountPaid: session.amount_total ?? 0,
-          taxPaid: session.total_details?.amount_tax ?? 0,
-          currency: session.currency ?? 'usd',
+          amountPaid: invoice?.amount_paid ?? session.amount_total ?? 0,
+          taxPaid: invoice
+            ? (invoice.total_taxes ?? []).reduce((total, tax) => total + tax.amount, 0)
+            : (session.total_details?.amount_tax ?? 0),
+          currency: invoice?.currency ?? session.currency ?? 'usd',
           // The billing period lives on the subscription item in current API versions.
           nextBillingDate: subscription.items.data[0]?.current_period_end ?? 0,
         },

@@ -39,6 +39,15 @@ export function isPlanLookupKey(value: unknown): value is PlanLookupKey {
   return typeof value === 'string' && (PLAN_LOOKUP_KEYS as readonly string[]).includes(value);
 }
 
+/**
+ * Which annual plan each monthly plan switches to on the account page. The browser only asks
+ * to "switch to annual"; the server picks the target from here (rule 2).
+ */
+export const ANNUAL_SWITCH: Partial<Record<PlanLookupKey, PlanLookupKey>> = {
+  basic_monthly: 'basic_annual',
+  premium_monthly: 'premium_annual',
+};
+
 export interface PlanPrice {
   lookupKey: PlanLookupKey;
   interval: 'month' | 'year';
@@ -82,6 +91,11 @@ export const CATALOG: readonly PlanProduct[] = [
  * Checkout is embedded. Colours are hex; border_style is pill | rectangular |
  * rounded; font_family must be one of Stripe's supported families.
  */
+/** The product name for a lookup key, e.g. "Sightline Basic", from the catalogue above. */
+export function planNameFor(lookupKey: PlanLookupKey): string {
+  return CATALOG.find((plan) => plan.prices.some((p) => p.lookupKey === lookupKey))?.name ?? 'Sightline';
+}
+
 export const BRANDING = {
   background_color: '#0A1226',
   button_color: '#2DD4BF',

@@ -42,6 +42,32 @@ export type SessionView =
   | { state: 'open'; planName: string; lookupKey: PlanLookupKey | null }
   | { state: 'not_found' };
 
+/** The account page's view of the subscription. Mirrors AccountView on the server. */
+export interface AccountView {
+  planName: string;
+  interval: 'month' | 'year';
+  status: string;
+  /** Smallest currency unit, before tax. */
+  unitAmount: number;
+  currency: string;
+  /** Unix seconds. */
+  trialEnd: number | null;
+  currentPeriodEnd: number;
+  cancelAt: number | null;
+  annualOffer: { unitAmount: number; savingPercent: number } | null;
+}
+
+/** Stripe's preview of switching to annual. Mirrors AnnualPreview on the server. */
+export interface AnnualPreview {
+  amountDue: number;
+  credit: number;
+  tax: number;
+  currency: string;
+  annualAmount: number;
+  renewsOn: number;
+  previewedAt: number;
+}
+
 /** Thin wrapper over the Nest API. Same origin, so no base URL and no CORS. */
 @Injectable({ providedIn: 'root' })
 export class ApiService {
@@ -65,6 +91,27 @@ export class ApiService {
     return firstValueFrom(
       this.http.get<SessionView>('/api/session', { params: { id: sessionId } }),
     );
+  }
+
+  /** GET /api/account: the subscription for the customer in the cookie (401/404 if none). */
+  getAccount(): Promise<AccountView> {
+    return firstValueFrom(this.http.get<AccountView>('/api/account'));
+  }
+
+  /** GET /api/account/preview-annual: what switching to annual would charge today. */
+  previewAnnual(): Promise<AnnualPreview> {
+    return firstValueFrom(this.http.get<AnnualPreview>('/api/account/preview-annual'));
+  }
+
+  /** POST /api/account/switch-annual: confirms the switch that was just previewed. */
+  async switchToAnnual(previewedAt: number): Promise<void> {
+    await firstValueFrom(this.http.post('/api/account/switch-annual', { previewedAt }));
+  }
+
+  /** POST /api/account/portal: a one-time URL for Stripe's customer portal. */
+  async portalUrl(): Promise<string> {
+    const { url } = await firstValueFrom(this.http.post<{ url: string }>('/api/account/portal', {}));
+    return url;
   }
 
   /**

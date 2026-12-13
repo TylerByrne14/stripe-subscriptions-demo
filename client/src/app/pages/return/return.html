@@ -33,12 +33,13 @@
         </div>
       </dl>
       <p class="fineprint">Includes tax. Cancel any time before then and you won't be charged.</p>
+      <a class="cta account-link" routerLink="/account">Go to your account</a>
     } @else if (v.state === 'active') {
       <p class="eyebrow">Payment confirmed</p>
       <h1>You're subscribed to {{ v.planName }}</h1>
       <dl class="details">
         <div>
-          <dt>Paid today</dt>
+          <dt>Amount paid</dt>
           <dd>{{ money(v.amountPaid) | currency: v.currency.toUpperCase() }}</dd>
         </div>
         <div>
@@ -50,6 +51,7 @@
           <dd>{{ date(v.nextBillingDate) | date: 'mediumDate' }}</dd>
         </div>
       </dl>
+      <a class="cta account-link" routerLink="/account">Go to your account</a>
     } @else if (v.state === 'processing') {
       <p class="eyebrow">Payment processing</p>
       <h1>Your payment is on its way</h1>

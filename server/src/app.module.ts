@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
+import { AccountModule } from './account/account.module.js';
 import { CheckoutModule } from './checkout/checkout.module.js';
 import { HealthController } from './health/health.controller.js';
 import { PricesModule } from './prices/prices.module.js';
@@ -17,6 +18,7 @@ const clientDist = join(import.meta.dirname, '..', '..', 'client', 'dist', 'clie
     PricesModule,
     CheckoutModule,
     SessionModule,
+    AccountModule,
     WebhooksModule,
     // One service: Nest serves the Angular app, except for API and webhook routes.
     ServeStaticModule.forRoot({

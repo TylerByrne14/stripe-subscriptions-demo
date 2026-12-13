@@ -1,0 +1,146 @@
+<section class="account">
+  @let p = page();
+  @if (p.kind === 'loading') {
+    <div class="card">
+      <span class="spinner" aria-hidden="true"></span>
+      <p class="muted">Loading your account…</p>
+    </div>
+  } @else if (p.kind === 'none') {
+    <div class="card">
+      <p class="eyebrow">Account</p>
+      <h1>No subscription yet</h1>
+      <p class="muted">There's no Sightline subscription on this browser.</p>
+      <a class="cta" routerLink="/">See plans</a>
+    </div>
+  } @else if (p.kind === 'error') {
+    <div class="card">
+      <h1>Couldn't load your account</h1>
+      <p class="muted">Please refresh the page to try again.</p>
+    </div>
+  } @else {
+    @let a = p.account;
+    <div class="card">
+      <p class="eyebrow">Your plan</p>
+      <h1>{{ a.planName }}</h1>
+      <p class="muted">
+        {{ money(a.unitAmount) | currency: a.currency.toUpperCase() }}
+        per {{ a.interval }} plus tax
+      </p>
+
+      <dl class="details">
+        <div>
+          <dt>Status</dt>
+          <dd>
+            @switch (a.status) {
+              @case ('trialing') { Free trial }
+              @case ('active') { Active }
+              @case ('past_due') { Payment overdue }
+              @case ('canceled') { Cancelled }
+              @default { {{ a.status }} }
+            }
+          </dd>
+        </div>
+        @if (a.cancelAt) {
+          <div>
+            <dt>Ends on</dt>
+            <dd>{{ date(a.cancelAt) | date: 'mediumDate' }}</dd>
+          </div>
+        } @else if (a.status === 'trialing' && a.trialEnd) {
+          <div>
+            <dt>First charge</dt>
+            <dd>{{ date(a.trialEnd) | date: 'mediumDate' }}</dd>
+          </div>
+        } @else if (a.status !== 'canceled') {
+          <div>
+            <dt>Renews on</dt>
+            <dd>{{ date(a.currentPeriodEnd) | date: 'mediumDate' }}</dd>
+          </div>
+        }
+      </dl>
+
+      @if (switching().kind === 'done') {
+        <p class="notice success" role="status">You're on annual billing now.</p>
+      }
+      @if (error(); as message) {
+        <p class="notice danger" role="alert">{{ message }}</p>
+      }
+
+      @let s = switching();
+      @if (a.annualOffer) {
+        @if (s.kind === 'preview' || s.kind === 'switching') {
+          <!-- Stripe's own numbers for this exact change, shown before anything is charged. -->
+          <div class="preview">
+            <p class="preview-title">Switch to annual billing</p>
+            <dl class="details">
+              <div>
+                <dt>Annual plan</dt>
+                <dd>{{ money(s.preview.annualAmount) | currency: s.preview.currency.toUpperCase() }}</dd>
+              </div>
+              @if (s.preview.credit > 0) {
+                <div>
+                  <dt>Credit for unused monthly time</dt>
+                  <dd>−{{ money(s.preview.credit) | currency: s.preview.currency.toUpperCase() }}</dd>
+                </div>
+              }
+              <div>
+                <dt>Tax</dt>
+                <dd>{{ money(s.preview.tax) | currency: s.preview.currency.toUpperCase() }}</dd>
+              </div>
+              <div class="total">
+                <dt>Charged today</dt>
+                <dd>{{ money(s.preview.amountDue) | currency: s.preview.currency.toUpperCase() }}</dd>
+              </div>
+            </dl>
+            <p class="fineprint">
+              @if (a.status === 'trialing') {
+                Your free trial ends today.
+              }
+              Renews {{ date(s.preview.renewsOn) | date: 'mediumDate' }}.
+            </p>
+            <div class="actions">
+              <button
+                class="cta"
+                type="button"
+                [disabled]="s.kind === 'switching'"
+                (click)="confirm(s.preview)"
+              >
+                {{ s.kind === 'switching' ? 'Switching…' : 'Confirm and pay' }}
+              </button>
+              <button
+                class="secondary"
+                type="button"
+                [disabled]="s.kind === 'switching'"
+                (click)="cancelSwitch()"
+              >
+                Keep monthly
+              </button>
+            </div>
+          </div>
+        } @else {
+          <button
+            class="cta"
+            type="button"
+            [disabled]="s.kind === 'previewing'"
+            (click)="preview()"
+          >
+            @if (s.kind === 'previewing') {
+              Working out your price…
+            } @else {
+              Switch to annual · save {{ a.annualOffer.savingPercent }}%
+            }
+          </button>
+        }
+      }
+
+      <button
+        class="secondary"
+        type="button"
+        [disabled]="openingPortal()"
+        (click)="openPortal()"
+      >
+        {{ openingPortal() ? 'Opening…' : 'Manage billing' }}
+      </button>
+      <p class="fineprint">Update your card, cancel or see invoices. Handled securely by Stripe.</p>
+    </div>
+  }
+</section>
