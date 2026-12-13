@@ -8,6 +8,7 @@
   },
   "scripts": {
     "build": "npm ci --include=dev --prefix client && npm run build --prefix client && npm ci --include=dev --prefix server && npm run build --prefix server",
-    "start": "node server/dist/main.js"
+    "start": "node server/dist/main.js",
+    "listen": "stripe listen --api-key \"$(grep '^STRIPE_SECRET_KEY=' .env | cut -d= -f2)\" --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.payment_failed --forward-to localhost:3000/webhooks/stripe"
   }
 }

@@ -4,7 +4,7 @@ Requirements: the take-home brief (kept locally as `docs/brief.md`, not committe
 
 Deliverables: a live URL, this repo, and a 1–2 page note covering the business, what I built, what I'd do with more time, and how I used AI.
 
-**Progress:** Steps 0–5 done (scaffold, sandbox Dashboard setup, seed and config, deploy, pricing and embedded Checkout, webhooks). Step 6 is next.
+**Progress:** Steps 0–6 done (scaffold, sandbox Dashboard setup, seed and config, deploy, pricing and embedded Checkout, webhooks, return page). Step 7 is next.
 
 ---
 
@@ -193,15 +193,18 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
 **Done when:** `stripe listen --forward-to localhost:3000/webhooks/stripe` shows verified events, Render deliveries succeed, and a wrong secret returns 400.
 
 ### Step 6: Return page
-1. `GET /api/session?id=`: returns only what the page shows; sets the customer cookie once the session is complete.
-2. Page states:
-   - `complete` + subscription `active`: welcome, amount paid with tax, next billing date
-   - `complete` + subscription `trialing`: trial started, first charge date and amount
-     (a $0 trial session still reports `payment_status: 'paid'`, seen in testing on 2026-12-12,
-     so the trial state comes from the subscription, not `payment_status`)
+1. `GET /api/session?id=`: returns only what the page shows; sets the signed customer cookie once the session is complete.
+2. Page states. "Subscribed" comes from the webhook store (rule 3), never from reaching this page:
+   - `complete` + webhook says `active`: welcome, amount paid with tax, next billing date
+   - `complete` + webhook says `trialing`: trial started, first charge date and exact amount
+     with tax (from `invoices.createPreview`). A $0 trial session still reports
+     `payment_status: 'paid'`, seen in testing on 2026-12-12, so the state comes from the
+     subscription, not `payment_status`
+   - `complete` + no webhook yet: "Confirming…", the page asks again every 2s; after ~20s it
+     says "check again in a moment" rather than guessing
    - `complete` + `unpaid`: payment processing
-   - `open`: mount Checkout again
-   - not found: link back to pricing
+   - `open`: link back to `/checkout/:plan`, which starts a fresh session
+   - `expired` or not found: link back to pricing
 
 **Done when:** each state has been seen once.
 

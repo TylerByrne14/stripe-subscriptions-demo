@@ -82,10 +82,11 @@
 // Checkout renders with no outer padding, so the container provides it. Mounted from the
 // start (Stripe needs a real element) but invisible until it has rendered, then it rises in.
 .container {
-  padding: 16px 0;
+  padding: 0px 0;
   opacity: 0;
   transform: translateY(8px);
   transition-delay: opacity 20s;
+  // border-radius: 8px;
   transition:
     // opacity 400ms var(--ease),
     transform 200ms var(--ease);
