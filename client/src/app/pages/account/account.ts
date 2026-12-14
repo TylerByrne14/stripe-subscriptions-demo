@@ -29,6 +29,7 @@ type SwitchState =
   imports: [RouterLink, CurrencyPipe, DatePipe],
   templateUrl: './account.html',
   styleUrl: './account.scss',
+  host: { '(window:pageshow)': 'onPageShow($event)' },
 })
 export class Account implements OnInit {
   private readonly api = inject(ApiService);
@@ -41,6 +42,17 @@ export class Account implements OnInit {
 
   /** Loads the subscription when the page opens. */
   ngOnInit(): void {
+    void this.load();
+  }
+
+  /**
+   * Runs when the browser shows the page. On Back from the portal the browser may restore
+   * this page from its back/forward cache, frozen mid-"Opening…" and with old data, so reset
+   * the button and reload the subscription.
+   */
+  protected onPageShow(event: PageTransitionEvent): void {
+    if (!event.persisted) return;
+    this.openingPortal.set(false);
     void this.load();
   }
 
