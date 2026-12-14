@@ -6,9 +6,9 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // Route params and query params arrive as component inputs (lookupKey, session_id).
-    // Route params arrive as component inputs; page changes cross-fade using the browser's
-    // View Transitions API. The first load is skipped: pages have their own open animation.
+    // Route and query params arrive as component inputs (lookupKey, session_id). Page
+    // changes cross-fade using the browser's View Transitions API; the first load is
+    // skipped, since pages have their own open animation.
     provideRouter(
       routes,
       withComponentInputBinding(),

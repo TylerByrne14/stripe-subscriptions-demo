@@ -20,12 +20,9 @@ client build. One service, one URL.
 - Check every Stripe parameter, enum and event name with the Stripe MCP docs search
   before using it. Never from memory — names change between API versions.
 - Follow the "Non-negotiable Stripe rules" in `docs/plan.md`.
-- How code gets written, Stripe logic included (checkout, webhooks, switch-to-annual):
-  1. Claude checks the context first: `docs/plan.md`, the existing code, and the Stripe
-     and Nest docs.
-  2. Claude interviews the developer to cover any gaps or open decisions before drafting.
-  3. Claude drafts the code and explains it, including anything the developer asks about.
-  4. The developer reviews, tests and refines it, and owns the result.
+- Stripe logic (checkout, webhooks, switch-to-annual) follows the working rules above:
+  check the plan, the code and the Stripe and Nest docs first, interview, then draft and
+  explain.
 - Sandbox only. The server refuses to start with an `sk_live_` key.
 
 ## NestJS
