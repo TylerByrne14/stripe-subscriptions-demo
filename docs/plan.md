@@ -4,7 +4,7 @@ Requirements: the take-home brief (kept locally as `docs/brief.md`, not committe
 
 Deliverables: a live URL, this repo, and a 1–2 page note covering the business, what I built, what I'd do with more time, and how I used AI.
 
-**Progress:** Steps 0–7 done (scaffold, sandbox Dashboard setup, seed and config, deploy, pricing and embedded Checkout, webhooks, return page, account page and switch to annual). Step 8 is next.
+**Progress:** Steps 0–8 done (scaffold, sandbox Dashboard setup, seed and config, deploy, pricing and embedded Checkout, webhooks, return page, account page and switch to annual, polish). Step 9 is next.
 
 ---
 
@@ -12,7 +12,7 @@ Deliverables: a live URL, this repo, and a 1–2 page note covering the business
 
 A subscription demo for **Sightline**, a fictional streaming service. A viewer picks a plan, subscribes through Stripe's embedded Checkout, and lands on a page confirming the payment went through. After that, the viewer can switch from monthly to annual, or update their card and cancel in Stripe's customer portal.
 
-The brief sets the minimum. On top of it, I'm adding what a real subscription business needs around checkout: tax, free trials, proration, cancelling, and payment methods chosen for the business. Failed renewals are configured in the Dashboard and demoed only if time allows. Refunds, disputes, fraud rules and the card updater are covered in the note, not built: Stripe's Dashboard already handles them for staff.
+The brief sets the minimum. On top of it, I'm adding what a real subscription business needs around checkout: tax, free trials, proration, cancelling, and payment methods chosen for the business. Failed renewals are handled by Dashboard settings (Smart Retries, emails, pause after the last retry). Refunds and disputes are handled in the Stripe Dashboard, and the card account updater is a paid Stripe feature; none are built into the app.
 
 ---
 
@@ -55,22 +55,26 @@ stripe-subscriptions-demo/
     src/app/
       pages/pricing         plans, monthly/annual toggle, "7 days free" on monthly
       pages/checkout        mounts embedded Checkout
-      pages/return          paid / trialing / processing / not found
+      pages/return          confirming / slow / active / trialing / processing / open / not found
       pages/account         current plan, switch to annual, manage billing
       services/api.service.ts
+      shared/_card.scss     card styles shared by the return and account pages
   server/                  NestJS app
     src/
       main.ts               rawBody: true, cookie parser
-      config/               env validation + live-key guard, allowed lookup keys, brand settings
+      config/               env validation + live-key guard, plans and allowed lookup keys,
+                            brand settings, base URL
       stripe/               Stripe client, pinned API version
+      health/               GET  /api/health
       prices/               GET  /api/prices
-      checkout/             GET  /api/config, POST /api/checkout, GET /api/session
+      checkout/             GET  /api/config, POST /api/checkout
+      session/              GET  /api/session, signed customer cookie, @CustomerId() decorator
       account/              GET  /api/account
-                            POST /api/account/preview-annual
+                            GET  /api/account/preview-annual
                             POST /api/account/switch-annual
                             POST /api/account/portal
       webhooks/             POST /webhooks/stripe
-      events/               in-memory handled event IDs
+      events/               in-memory handled event IDs and subscription status store
       scripts/seed.ts       2 products (with tax code) and 4 prices; safe to re-run
   docs/                     plan.md (brief.md is local only)
   .env.example
@@ -99,7 +103,6 @@ Use Stripe's MCP server to check the current docs, not memory. Stripe renames th
 - **Sandbox only:** pick the take-home sandbox when signing in. Confirm with the MCP's account listing, which must report `livemode: false`.
 - **Docs first:** look up every Stripe parameter, enum and event name before using it.
 - **Read only:** don't create objects through the MCP. Products and prices come from `seed.ts`.
-- **Tool approval on**, so every call is reviewed.
 
 **Done when:** `/mcp` shows Stripe connected, and a docs search returns results.
 
@@ -121,7 +124,7 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
 **Done when:** `npm run build && npm start` serves the page at `localhost:3000`, showing the health response.
 
 ### Step 1: Sandbox Dashboard setup (manual)
-1. Payment methods: cards, Apple Pay, Link on; Klarna, Affirm, Afterpay, Google Pay, Amazon Pay and Cash App Pay off. (Amazon Pay is on by default, so check it.)
+1. Payment methods: cards, Apple Pay, Link on; Klarna, Affirm, Afterpay, Google Pay, Amazon Pay and Cash App Pay off. (Amazon Pay, Cash App Pay, Klarna and Affirm are on by default, so turn them off.)
 2. Checkout branding: colours, logo, corners.
 3. Stripe Tax: activate, set the head-office address and a default category of Electronically Supplied Services, then add test registrations for Illinois, New York, Germany, and Chicago's local amusement tax (`local_amusement_tax`, jurisdiction `14000`). Verified on $15.99 Premium with tax code `txcd_10402200`: Chicago $1.64 (10.25% amusement tax), New York $0 (`product_exempt`), Berlin $3.04 (19% VAT). Chicago is the only US jurisdiction here that taxes streaming, so it carries the US half of the tax story.
 4. Billing: Smart Retries, failed-payment and card-expiring emails, pause the subscription after all retries fail.
@@ -145,7 +148,7 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
 2. Set the env vars in Render: `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `BASE_URL`
    (the Render URL), `COOKIE_SECRET`. Leave `STRIPE_WEBHOOK_SECRET` unset
    until Step 5. `PORT` comes from Render and is read through the validated config.
-3. Register the Render domain at Settings > Payments > Payment method domains, in this sandbox. Embedded Checkout runs in a cross-origin iframe, so Apple Pay and Link only render on a registered domain. Register every domain and sub-domain, per environment.
+3. Register the Render domain at Settings > Payments > Payment method domains, in this sandbox. Embedded Checkout runs in a cross-origin iframe, so Apple Pay only renders on a registered domain served over HTTPS. Register every domain and sub-domain, per environment.
 
 **Done when:** the health page loads on the Render URL.
 
@@ -175,7 +178,7 @@ Each step ends with a **done when** check. One commit per step, with a clear mes
 3. Pricing page: monthly/annual toggle, savings badge, "7 days free" on monthly.
 4. Checkout page: load Stripe.js with the publishable key, mount embedded Checkout with `fetchClientSecret`. Confirm the mount method name in the docs first.
 
-**Done when:** a 4242 card payment works locally and on Render, with tax shown. Expect cards only on localhost — `localhost` can't be registered as a payment method domain, so Apple Pay and Link appear on the Render URL only. Use ngrok if they need testing locally. Apple Pay in embedded Checkout also needs Safari 17+.
+**Done when:** a 4242 card payment works locally and on Render, with tax shown. Apple Pay doesn't appear on localhost (it needs a registered domain over HTTPS), so test it on the Render URL, or use ngrok locally. Apple Pay in embedded Checkout also needs Safari 17+.
 
 ### Step 5: Webhooks
 1. `POST /webhooks/stripe`: verify with `stripe.webhooks.constructEvent(req.rawBody, signature, secret)`; return 400 on failure.
@@ -220,7 +223,7 @@ Every route reads the signed customer cookie (401 without it); data is read live
 
 ### Step 8: Polish and demo moments
 1. Loading and error states, mobile layout, styling that matches Checkout's branding.
-2. Failed renewals: not demoed live (decided 2026-12-13). The note explains them from the Dashboard settings (Smart Retries, emails, pause after the last retry); the webhook already logs `invoice.payment_failed`.
+2. Failed renewals: handled by Dashboard settings (Smart Retries, emails, pause after the last retry); the webhook logs `invoice.payment_failed`.
 3. Checkout styling — the likely question is "how do you restyle the embedded fields?". Two answers, and the second is the better one:
    - **Account-wide:** Dashboard branding settings (logo, background colour, button colour, border style, font).
    - **Per session:** `branding_settings` on the Checkout Session, which takes `background_color` and `button_color` (hex), `border_style` (`pill` | `rectangular` | `rounded`), `font_family` (from Stripe's supported list), `logo`, `icon` and `display_name`. Notably it's **not allowed when `ui_mode` is `elements`**, so it's a point in favour of embedded Checkout.
@@ -239,11 +242,9 @@ Final click-through in a private window. Submit the URL, the repo and the note.
 
 ## Mention, don't build
 
-Covered in the note and the demo talk-track, not in code:
-- **Refunds and disputes:** staff refund from the Dashboard; Stripe notifies on disputes and collects evidence to fight chargebacks.
-- **Radar:** fraud screening on every payment, with Stripe's default rules recommended.
-- **Card updater:** card networks push new card details when cards are reissued, so renewals don't fail. Paid add-on; only visible on live cards.
-- **Admin view:** the Stripe Dashboard already gives staff subscriptions, refunds and disputes.
+Left to Stripe, not built in the app:
+- **Refunds, disputes and admin:** handled in the Stripe Dashboard, no in-app admin. Staff refund from there; Stripe alerts on disputes, and Smart Disputes can prepare the evidence.
+- **Card account updater:** Stripe fetches new card details from the card networks when cards are reissued, so renewals don't fail on expired cards. Part of Authorization Boost (paid; Optimization page in the Dashboard).
 
 ---
 

@@ -12,8 +12,8 @@ loadEnvFile({
 const schema = z.object({
   STRIPE_SECRET_KEY: z.string().min(1, 'required'),
   STRIPE_PUBLISHABLE_KEY: z.string().min(1, 'required'),
-  // Empty until Step 5, when `stripe listen` prints it. The webhook route
-  // refuses to verify anything while it is blank.
+  // Empty until set: locally from `npm run listen`, in production from the Dashboard
+  // webhook endpoint. The webhook route refuses to verify anything while it is blank.
   STRIPE_WEBHOOK_SECRET: z.string().default(''),
   BASE_URL: z.url('must be a full URL, e.g. http://localhost:3000'),
   COOKIE_SECRET: z.string().min(16, 'use at least 16 characters (openssl rand -hex 32)'),

@@ -85,17 +85,17 @@ export const CATALOG: readonly PlanProduct[] = [
   },
 ];
 
+/** The product name for a lookup key, e.g. "Sightline Basic", from the catalogue above. */
+export function planNameFor(lookupKey: PlanLookupKey): string {
+  return CATALOG.find((plan) => plan.prices.some((p) => p.lookupKey === lookupKey))?.name ?? 'Sightline';
+}
+
 /**
  * Per-session Checkout branding, passed as `branding_settings` when creating a
  * session. Not allowed when ui_mode is `elements`, so this only works because
  * Checkout is embedded. Colours are hex; border_style is pill | rectangular |
  * rounded; font_family must be one of Stripe's supported families.
  */
-/** The product name for a lookup key, e.g. "Sightline Basic", from the catalogue above. */
-export function planNameFor(lookupKey: PlanLookupKey): string {
-  return CATALOG.find((plan) => plan.prices.some((p) => p.lookupKey === lookupKey))?.name ?? 'Sightline';
-}
-
 export const BRANDING = {
   background_color: '#0A1226',
   button_color: '#2DD4BF',

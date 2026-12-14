@@ -1,7 +1,7 @@
 import type { CookieOptions } from 'express';
 import { env } from '../config/env.js';
 
-/** Holds the Stripe customer ID, signed with COOKIE_SECRET. The account page reads it in Step 7. */
+/** Holds the Stripe customer ID, signed with COOKIE_SECRET. The account page reads it. */
 export const CUSTOMER_COOKIE = 'sightline_customer';
 
 /**
